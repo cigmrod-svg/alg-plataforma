@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALG-Eventos · Proposta Comercial</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f0f5; color: #333; font-size: 14px; }
+
+  /* ── HEADER APP ── */
+  .app-header { background: #3b3bcc; color: white; padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 56px; }
+  .app-logo { width: 32px; height: 32px; background: rgba(255,255,255,0.2); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+  .app-title { flex: 1; }
+  .app-title h1 { font-size: 15px; font-weight: 600; }
+  .app-title p { font-size: 11px; opacity: 0.7; }
+  .nav { display: flex; gap: 4px; }
+  .nav a { color: rgba(255,255,255,0.75); text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .nav a.active { background: white; color: #3b3bcc; font-weight: 600; }
+
+  /* ── CONTAINER ── */
+  .workspace { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  .page-title { font-size: 18px; font-weight: 600; color: #3b3bcc; margin-bottom: 20px; }
+
+  /* ── CARDS FORMULÁRIO ── */
+  .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px; }
+  .card-title { font-size: 13px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; font-weight: 500; }
+  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; background: #fafafa; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #3b3bcc; background: white; }
+  .field textarea { resize: vertical; min-height: 70px; }
+
+  /* LINHA ITEM */
+  .item-row { display: grid; grid-template-columns: 2fr 80px 110px 110px 36px; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .item-row input, .item-row select { padding: 7px 9px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; width: 100%; background: white; }
+  .item-row .btn-rm { background: #ffebee; color: #c62828; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; width: 36px; height: 34px; }
+  .item-header { display: grid; grid-template-columns: 2fr 80px 110px 110px 36px; gap: 8px; font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; padding: 0 2px; }
+
+  .btn { padding: 10px 20px; background: #3b3bcc; color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .btn:hover { background: #2a2aaa; }
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+  .btn-outline { background: white; color: #3b3bcc; border: 1.5px solid #3b3bcc; }
+  .btn-outline:hover { background: #f0f0ff; }
+  .btn-green { background: #2e7d32; }
+  .btn-green:hover { background: #1b5e20; }
+  .btn-red { background: #c62828; }
+  .hint { font-size: 11px; color: #999; margin-top: 3px; }
+
+  .alert-info { padding: 10px 14px; border-radius: 8px; font-size: 12px; background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+
+  /* ── PROPOSTA DOCUMENTO ── */
+  #proposta-wrapper { display: none; }
+
+  @media print {
+    .app-header, .workspace > .card, .workspace > .page-title, #btn-bar { display: none !important; }
+    #proposta-wrapper { display: block !important; }
+    body { background: white; }
+    .proposta { box-shadow: none; }
+  }
+
+  .proposta {
+    background: white;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.12);
+    border-radius: 4px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  /* CABEÇALHO PROPOSTA */
+  .prop-header {
+    background: #3b3bcc;
+    color: white;
+    padding: 36px 40px 28px;
+    position: relative;
+  }
+  .prop-header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .prop-logo-area h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .prop-logo-area p { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+  .prop-ref { text-align: right; }
+  .prop-ref .ref-num { font-size: 24px; font-weight: 700; opacity: 0.9; }
+  .prop-ref .ref-label { font-size: 11px; opacity: 0.6; margin-top: 2px; }
+  .prop-ref .ref-date { font-size: 12px; opacity: 0.75; margin-top: 6px; }
+  .prop-divider { border: none; border-top: 1px solid rgba(255,255,255,0.2); margin: 20px 0; }
+  .prop-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .prop-meta-block .meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.6; margin-bottom: 4px; }
+  .prop-meta-block .meta-value { font-size: 14px; font-weight: 600; }
+  .prop-meta-block .meta-sub { font-size: 12px; opacity: 0.75; margin-top: 2px; line-height: 1.5; }
+
+  /* CORPO */
+  .prop-body { padding: 36px 40px; }
+
+  .prop-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #3b3bcc;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e8e8ff;
+  }
+
+  /* TABELA ITENS */
+  .prop-table { width: 100%; border-collapse: collapse; margin-bottom: 28px; font-size: 13px; }
+  .prop-table thead tr { background: #3b3bcc; color: white; }
+  .prop-table th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .prop-table th.right { text-align: right; }
+  .prop-table td { padding: 11px 12px; border-bottom: 1px solid #f0f0f0; color: #333; vertical-align: top; }
+  .prop-table td.right { text-align: right; white-space: nowrap; }
+  .prop-table td.muted { color: #888; font-size: 12px; }
+  .prop-table tbody tr:nth-child(even) td { background: #fafafa; }
+  .prop-table tbody tr:last-child td { border-bottom: none; }
+  .prop-table .cat-badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; background: #e8e8ff; color: #3b3bcc; margin-left: 6px; }
+  .prop-table .subcontr-badge { background: #fff3e0; color: #e65100; }
+
+  /* TOTAIS */
+  .prop-totais { margin-left: auto; width: 320px; margin-bottom: 28px; }
+  .prop-totais table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .prop-totais td { padding: 7px 10px; }
+  .prop-totais .label { color: #555; }
+  .prop-totais .value { text-align: right; font-weight: 500; }
+  .prop-totais .sep { border-top: 1px solid #eee; }
+  .prop-totais .total-row td { background: #3b3bcc; color: white; font-weight: 700; font-size: 15px; border-radius: 0; }
+  .prop-totais .total-row td:first-child { border-radius: 6px 0 0 6px; }
+  .prop-totais .total-row td:last-child { border-radius: 0 6px 6px 0; text-align: right; }
+
+  /* CONDIÇÕES */
+  .prop-conds { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .cond-block { background: #f8f8ff; border-radius: 8px; padding: 14px 16px; border: 1px solid #e8e8ff; }
+  .cond-block h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #3b3bcc; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .cond-block p, .cond-block li { font-size: 12px; color: #555; line-height: 1.6; }
+  .cond-block ul { padding-left: 14px; }
+
+  /* OBS */
+  .prop-obs { background: #fffde7; border: 1px solid #ffe082; border-radius: 8px; padding: 14px 16px; margin-bottom: 28px; font-size: 12px; color: #555; line-height: 1.6; }
+  .prop-obs h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #e65100; margin-bottom: 6px; }
+
+  /* RODAPÉ */
+  .prop-footer { background: #f5f5ff; border-top: 2px solid #e8e8ff; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+  .prop-footer .footer-left { font-size: 11px; color: #666; line-height: 1.7; }
+  .prop-footer .footer-right { text-align: right; font-size: 11px; color: #999; }
+  .prop-footer .validity { font-size: 12px; font-weight: 600; color: #3b3bcc; }
+
+  /* ASSINATURA */
+  .prop-assinatura { padding: 28px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .assin-block { border-top: 1px solid #ddd; padding-top: 10px; }
+  .assin-block .assin-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .assin-block .assin-name { font-size: 13px; font-weight: 600; color: #333; }
+  .assin-block .assin-role { font-size: 11px; color: #999; }
+
+  /* BARRA DE AÇÕES */
+  #btn-bar { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
+  #btn-bar .sep { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- HEADER APP -->
+<div class="app-header">
+  <div class="app-logo">A</div>
+  <div class="app-title">
+    <h1>Algarpalcos Eventos</h1>
+    <p>Plataforma de Gestão v2.0.0</p>
+  </div>
+  <nav class="nav">
+    <a href="#">Dashboard</a>
+    <a href="#">Propostas</a>
+    <a href="#" class="active">Orçamento</a>
+    <a href="#">Catálogo</a>
+    <a href="#">Calculadora</a>
+    <a href="#">Dados</a>
+  </nav>
+</div>
+
+<div class="workspace">
+  <div class="page-title">Nova Proposta Comercial</div>
+
+  <!-- DADOS DO CLIENTE -->
+  <div class="card">
+    <div class="card-title">Dados do Cliente</div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Nome / Empresa</label>
+        <input type="text" id="cli_nome" placeholder="Nome do cliente ou empresa">
+      </div>
+      <div class="field">
+        <label>NIF</label>
+        <input type="text" id="cli_nif" placeholder="NIF / NIPC">
+      </div>
+      <div class="field">
+        <label>Contacto (tel / email)</label>
+        <input type="text" id="cli_contacto" placeholder="email@exemplo.com">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Morada</label>
+        <input type="text" id="cli_morada" placeholder="Rua, nº, código-postal, localidade">
+      </div>
+      <div class="field">
+        <label>Responsável / Interlocutor</label>
+        <input type="text" id="cli_responsavel" placeholder="Nome do responsável do cliente">
+      </div>
+    </div>
+  </div>
+
+  <!-- DADOS DO EVENTO -->
+  <div class="card">
+    <div class="card-title">Dados do Evento</div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Nome / Descrição do evento</label>
+        <input type="text" id="ev_nome" placeholder="Ex: Casamento João & Ana">
+      </div>
+      <div class="field">
+        <label>Tipo de evento</label>
+        <select id="ev_tipo">
+          <option>Casamento</option>
+          <option>Evento corporativo</option>
+          <option>Festival / Concerto</option>
+          <option>Festa privada</option>
+          <option>Feira / Exposição</option>
+          <option>Evento desportivo</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Local</label>
+        <input type="text" id="ev_local" placeholder="Localidade, venue">
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="field">
+        <label>Data do evento</label>
+        <input type="date" id="ev_data">
+      </div>
+      <div class="field">
+        <label>Hora início</label>
+        <input type="time" id="ev_hora_ini" value="10:00">
+      </div>
+      <div class="field">
+        <label>Hora fim</label>
+        <input type="time" id="ev_hora_fim" value="23:00">
+      </div>
+      <div class="field">
+        <label>Nº participantes estimado</label>
+        <input type="number" id="ev_pax" placeholder="Ex: 200" min="1">
+      </div>
+    </div>
+  </div>
+
+  <!-- ITENS DA PROPOSTA -->
+  <div class="card">
+    <div class="card-title">Itens da Proposta</div>
+
+    <div class="item-header">
+      <span>Descrição</span>
+      <span>Qtd</span>
+      <span>Preço unit. (€)</span>
+      <span>Total (€)</span>
+      <span></span>
+    </div>
+    <div id="itens_lista"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-outline btn-sm" onclick="adicionarItem('proprio')">+ Serviço próprio</button>
+      <button class="btn btn-sm" style="background:#fff3e0;color:#e65100;border:1.5px solid #ffcc02" onclick="adicionarItem('subcontr')">+ Subcontratação</button>
+    </div>
+
+    <!-- TOTAIS -->
+    <div style="margin-top:20px;border-top:2px solid #f0f0f0;padding-top:16px">
+      <div style="display:flex;justify-content:flex-end">
+        <table style="width:300px;font-size:13px;border-collapse:collapse">
+          <tr>
+            <td style="padding:6px 10px;color:#555">Subtotal s/ IVA</td>
+            <td style="padding:6px 10px;text-align:right;font-weight:600" id="tot_subtotal">0,00 €</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 10px;color:#555">
+              IVA
+              <select id="iva_taxa" onchange="calcularTotais()" style="margin-left:8px;padding:2px 6px;border:1px solid #ddd;border-radius:4px;font-size:12px">
+                <option value="0.23" selected>23%</option>
+                <option value="0.06">6%</option>
+                <option value="0.13">13%</option>
+                <option value="0">Isento</option>
+              </select>
+            </td>
+            <td style="padding:6px 10px;text-align:right;font-weight:600" id="tot_iva">0,00 €</td>
+          </tr>
+          <tr style="background:#3b3bcc;color:white;border-radius:6px">
+            <td style="padding:10px 10px;font-weight:700;font-size:15px;border-radius:6px 0 0 6px">TOTAL C/ IVA</td>
+            <td style="padding:10px 10px;text-align:right;font-weight:700;font-size:15px;border-radius:0 6px 6px 0" id="tot_total">0,00 €</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONDIÇÕES E OBSERVAÇÕES -->
+  <div class="card">
+    <div class="card-title">Condições Comerciais e Observações</div>
+    <div class="grid-2">
+      <div>
+        <div class="field">
+          <label>Validade da proposta</label>
+          <select id="cond_validade">
+            <option value="15">15 dias</option>
+            <option value="30" selected>30 dias</option>
+            <option value="45">45 dias</option>
+            <option value="60">60 dias</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Condições de pagamento</label>
+          <select id="cond_pagamento">
+            <option>50% na adjudicação + 50% antes do evento</option>
+            <option>30% adjudicação + 70% antes do evento</option>
+            <option>100% antes do evento</option>
+            <option>Pagamento total na adjudicação</option>
+            <option>Fatura a 30 dias após evento</option>
+            <option>Personalizado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Forma de pagamento</label>
+          <select id="cond_forma_pag">
+            <option>Transferência bancária</option>
+            <option>MB Way</option>
+            <option>Cheque</option>
+            <option>Dinheiro</option>
+            <option>Múltiplas formas</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="field">
+          <label>Observações / Notas para o cliente</label>
+          <textarea id="cond_obs" placeholder="Ex: Montagem inclui 2 dias antes do evento. Desmontagem no dia seguinte. Equipamento sujeito a disponibilidade."></textarea>
+        </div>
+        <div class="field">
+          <label>Notas internas (não aparecem na proposta)</label>
+          <textarea id="cond_notas_int" placeholder="Notas internas..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DADOS DA PROPOSTA -->
+  <div class="card">
+    <div class="card-title">Referência da Proposta</div>
+    <div class="grid-4">
+      <div class="field">
+        <label>Nº proposta</label>
+        <input type="text" id="prop_ref" placeholder="Ex: PROP-2026-001">
+      </div>
+      <div class="field">
+        <label>Data da proposta</label>
+        <input type="date" id="prop_data">
+      </div>
+      <div class="field">
+        <label>Comercial responsável</label>
+        <input type="text" id="prop_comercial" placeholder="Nome do comercial">
+      </div>
+      <div class="field">
+        <label>Versão</label>
+        <input type="text" id="prop_versao" value="v1.0">
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTÕES -->
+  <div id="btn-bar">
+    <button class="btn btn-outline" onclick="previewProposta()">Pré-visualizar proposta</button>
+    <div class="sep"></div>
+    <button class="btn btn-green" onclick="imprimirProposta()">Imprimir / Guardar PDF</button>
+  </div>
+
+  <div class="alert-info" style="margin-bottom:16px">
+    Para guardar como PDF: clica em "Imprimir / Guardar PDF" e escolhe "Guardar como PDF" na janela de impressão.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DOCUMENTO PROPOSTA (visível só no preview)
+══════════════════════════════════════════ -->
+<div id="proposta-wrapper" style="padding:20px;background:#e8e8e8">
+
+  <div id="btn-bar-preview" style="display:flex;gap:10px;margin-bottom:16px;max-width:800px;margin-left:auto;margin-right:auto">
+    <button class="btn btn-outline" onclick="fecharPreview()">← Voltar ao formulário</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-green" onclick="imprimirProposta()">Imprimir / Guardar PDF</button>
+  </div>
+
+  <div class="proposta" id="proposta-doc">
+
+    <!-- CABEÇALHO -->
+    <div class="prop-header">
+      <div class="prop-header-top">
+        <div class="prop-logo-area">
+          <h2>Algarpalcos Eventos</h2>
+          <p>Aluguer de Equipamentos para Eventos · Algarve</p>
+          <p style="margin-top:8px;font-size:11px;opacity:0.65">
+            NIF: 513 000 000 · geral@algarpalcos.pt · +351 289 000 000
+          </p>
+        </div>
+        <div class="prop-ref">
+          <div class="ref-label">PROPOSTA COMERCIAL</div>
+          <div class="ref-num" id="d_prop_ref">PROP-2026-001</div>
+          <div class="ref-date" id="d_prop_versao">v1.0</div>
+          <div class="ref-date" id="d_prop_data">—</div>
+        </div>
+      </div>
+      <hr class="prop-divider">
+      <div class="prop-meta">
+        <div class="prop-meta-block">
+          <div class="meta-label">Destinatário</div>
+          <div class="meta-value" id="d_cli_nome">—</div>
+          <div class="meta-sub" id="d_cli_info">—</div>
+        </div>
+        <div class="prop-meta-block">
+          <div class="meta-label">Evento</div>
+          <div class="meta-value" id="d_ev_nome">—</div>
+          <div class="meta-sub" id="d_ev_info">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CORPO -->
+    <div class="prop-body">
+
+      <!-- ITENS -->
+      <div class="prop-section-title">Descrição dos Serviços</div>
+      <table class="prop-table">
+        <thead>
+          <tr>
+            <th>Descrição</th>
+            <th class="right">Qtd</th>
+            <th class="right">Preço Unit.</th>
+            <th class="right">Total</th>
+          </tr>
+        </thead>
+        <tbody id="d_itens_body">
+          <tr><td colspan="4" style="text-align:center;color:#aaa;padding:20px">—</td></tr>
+        </tbody>
+      </table>
+
+      <!-- TOTAIS -->
+      <div class="prop-totais">
+        <table>
+          <tr><td class="label">Subtotal (s/ IVA)</td><td class="value" id="d_subtotal">—</td></tr>
+          <tr class="sep"><td class="label" id="d_iva_label">IVA (23%)</td><td class="value" id="d_iva">—</td></tr>
+          <tr class="total-row"><td>Total c/ IVA</td><td id="d_total">—</td></tr>
+        </table>
+      </div>
+
+      <!-- CONDIÇÕES -->
+      <div class="prop-section-title">Condições Comerciais</div>
+      <div class="prop-conds">
+        <div class="cond-block">
+          <h4>Pagamento</h4>
+          <p id="d_cond_pag">—</p>
+          <p style="margin-top:6px" id="d_cond_forma">—</p>
+          <p style="margin-top:6px;font-size:11px;color:#888">IBAN: PT50 0000 0000 0000 0000 0000 0</p>
+        </div>
+        <div class="cond-block">
+          <h4>Condições Gerais</h4>
+          <ul>
+            <li>Proposta válida por <strong id="d_validade">30</strong> dias a partir da data de emissão</li>
+            <li>Montagem e desmontagem incluídas conforme definido</li>
+            <li>Equipamento sujeito a disponibilidade na data</li>
+            <li>Danos causados pelo cliente são da sua responsabilidade</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- OBSERVAÇÕES -->
+      <div class="prop-obs" id="d_obs_wrapper">
+        <h4>Observações</h4>
+        <p id="d_obs">—</p>
+      </div>
+
+      <!-- ACEITAÇÃO -->
+      <div class="prop-section-title">Aceitação da Proposta</div>
+      <p style="font-size:12px;color:#555;margin-bottom:20px;line-height:1.6">
+        A aceitação desta proposta implica concordância com todas as condições acima descritas.
+        Para adjudicar, por favor assine e devolva este documento ou confirme por escrito para <strong>geral@algarpalcos.pt</strong>.
+      </p>
+    </div>
+
+    <!-- ASSINATURAS -->
+    <div class="prop-assinatura">
+      <div class="assin-block">
+        <div class="assin-label">Pela ALG-Eventos, Lda.</div>
+        <div style="height:40px"></div>
+        <div class="assin-name" id="d_comercial">—</div>
+        <div class="assin-role">Comercial / Responsável</div>
+      </div>
+      <div class="assin-block">
+        <div class="assin-label">Pelo Cliente — Data: _____ / _____ / _______</div>
+        <div style="height:40px"></div>
+        <div class="assin-name" id="d_cli_sign">—</div>
+        <div class="assin-role">Nome e assinatura do cliente</div>
+      </div>
+    </div>
+
+    <!-- RODAPÉ -->
+    <div class="prop-footer">
+      <div class="footer-left">
+        <strong>ALG-Eventos, Lda.</strong> · NIF 513 000 000<br>
+        Algarve, Portugal · geral@algarpalcos.pt · +351 289 000 000
+      </div>
+      <div class="footer-right">
+        <div class="validity">Válida até <span id="d_validade_data">—</span></div>
+        <div style="margin-top:4px" id="d_footer_ref">—</div>
+      </div>
+    </div>
+
+  </div><!-- /proposta -->
+</div><!-- /proposta-wrapper -->
+
+<script>
+const fmt  = v => v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const fmtN = v => v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// ── DATA HOJE ──
+const hoje = new Date();
+document.getElementById('prop_data').value = hoje.toISOString().split('T')[0];
+const anoMes = hoje.getFullYear().toString().slice(-2) + String(hoje.getMonth()+1).padStart(2,'0');
+document.getElementById('prop_ref').value = 'PROP-' + hoje.getFullYear() + '-001';
+
+// ── ITENS ──
+let itemId = 0;
+
+function adicionarItem(tipo) {
+  const id = ++itemId;
+  const isSubc = tipo === 'subcontr';
+  const row = document.createElement('div');
+  row.id = 'item_' + id;
+  row.setAttribute('data-tipo', tipo);
+  row.className = 'item-row';
+  row.innerHTML = `
+    <input type="text" placeholder="${isSubc ? 'Ex: PA / Som — Wet Hire' : 'Ex: Tenda Pagoda 10×10m'}" oninput="calcularTotais()">
+    <input type="number" value="1" min="1" step="1" oninput="calcularTotais()" style="text-align:center">
+    <input type="number" value="0" min="0" step="0.01" oninput="calcularTotais()" style="text-align:right">
+    <div style="padding:7px 9px;background:${isSubc?'#fff8f0':'#f9f9ff'};border:1px solid ${isSubc?'#ffe0b2':'#e8e8ff'};border-radius:6px;text-align:right;font-weight:600;font-size:13px;color:${isSubc?'#e65100':'#3b3bcc'}" id="item_total_${id}">0,00 €</div>
+    <button class="btn-rm" onclick="removerItem(${id})">×</button>`;
+  document.getElementById('itens_lista').appendChild(row);
+
+  // recalcular ao alterar qtd ou preço
+  row.querySelectorAll('input').forEach(i => i.addEventListener('input', calcularTotais));
+  calcularTotais();
+}
+
+function removerItem(id) {
+  const el = document.getElementById('item_' + id);
+  if (el) el.remove();
+  calcularTotais();
+}
+
+function calcularTotais() {
+  let subtotal = 0;
+  document.querySelectorAll('#itens_lista > div').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const qtd  = parseFloat(inputs[1]?.value) || 0;
+    const prec = parseFloat(inputs[2]?.value) || 0;
+    const tot  = qtd * prec;
+    subtotal += tot;
+    const totalEl = row.querySelector('[id^="item_total_"]');
+    if (totalEl) totalEl.textContent = fmt(tot);
+  });
+  const ivaTaxa = parseFloat(document.getElementById('iva_taxa').value) || 0;
+  const iva     = subtotal * ivaTaxa;
+  const total   = subtotal + iva;
+  document.getElementById('tot_subtotal').textContent = fmt(subtotal);
+  document.getElementById('tot_iva').textContent      = fmt(iva);
+  document.getElementById('tot_total').textContent    = fmt(total);
+}
+
+// ── PREVIEW ──
+function previewProposta() {
+  // Preencher dados no documento
+  const cli_nome  = document.getElementById('cli_nome').value  || '—';
+  const cli_nif   = document.getElementById('cli_nif').value;
+  const cli_cont  = document.getElementById('cli_contacto').value;
+  const cli_mora  = document.getElementById('cli_morada').value;
+  const cli_resp  = document.getElementById('cli_responsavel').value;
+  const ev_nome   = document.getElementById('ev_nome').value   || '—';
+  const ev_tipo   = document.getElementById('ev_tipo').value;
+  const ev_local  = document.getElementById('ev_local').value;
+  const ev_data   = document.getElementById('ev_data').value;
+  const ev_hora_i = document.getElementById('ev_hora_ini').value;
+  const ev_hora_f = document.getElementById('ev_hora_fim').value;
+  const ev_pax    = document.getElementById('ev_pax').value;
+  const prop_ref  = document.getElementById('prop_ref').value  || 'PROP-—';
+  const prop_data = document.getElementById('prop_data').value;
+  const prop_com  = document.getElementById('prop_comercial').value || '—';
+  const prop_ver  = document.getElementById('prop_versao').value    || 'v1.0';
+  const cond_val  = document.getElementById('cond_validade').value;
+  const cond_pag  = document.getElementById('cond_pagamento').value;
+  const cond_fp   = document.getElementById('cond_forma_pag').value;
+  const cond_obs  = document.getElementById('cond_obs').value;
+  const ivaTaxa   = parseFloat(document.getElementById('iva_taxa').value) || 0;
+
+  // Cabeçalho
+  document.getElementById('d_prop_ref').textContent  = prop_ref;
+  document.getElementById('d_prop_versao').textContent = prop_ver;
+  document.getElementById('d_prop_data').textContent = prop_data ? new Date(prop_data + 'T12:00').toLocaleDateString('pt-PT', { day:'2-digit', month:'long', year:'numeric' }) : '—';
+
+  // Cliente
+  document.getElementById('d_cli_nome').textContent = cli_nome + (cli_resp ? ' · ' + cli_resp : '');
+  const cliSub = [cli_nif ? 'NIF ' + cli_nif : '', cli_mora, cli_cont].filter(Boolean).join(' · ');
+  document.getElementById('d_cli_info').textContent = cliSub || '—';
+  document.getElementById('d_cli_sign').textContent = cli_nome;
+
+  // Evento
+  document.getElementById('d_ev_nome').textContent = ev_nome + (ev_tipo ? ' · ' + ev_tipo : '');
+  const evDataFmt = ev_data ? new Date(ev_data + 'T12:00').toLocaleDateString('pt-PT', { weekday:'long', day:'2-digit', month:'long', year:'numeric' }) : '—';
+  const evPaxStr  = ev_pax ? ' · ' + ev_pax + ' participantes' : '';
+  document.getElementById('d_ev_info').textContent = (ev_local || '') + ' · ' + evDataFmt + (ev_hora_i ? ' · ' + ev_hora_i + '–' + ev_hora_f : '') + evPaxStr;
+
+  // Itens
+  const tbody = document.getElementById('d_itens_body');
+  const rows  = document.querySelectorAll('#itens_lista > div');
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#aaa;padding:20px">Sem itens adicionados</td></tr>';
+  } else {
+    tbody.innerHTML = '';
+    rows.forEach(row => {
+      const inputs = row.querySelectorAll('input');
+      const desc  = inputs[0]?.value || '—';
+      const qtd   = parseFloat(inputs[1]?.value) || 0;
+      const prec  = parseFloat(inputs[2]?.value) || 0;
+      const tot   = qtd * prec;
+      const isSubc = row.getAttribute('data-tipo') === 'subcontr';
+      const badge  = isSubc ? '<span class="cat-badge subcontr-badge">Subcontratação</span>' : '';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${desc}${badge}</td>
+        <td class="right">${qtd}</td>
+        <td class="right">${fmt(prec)}</td>
+        <td class="right">${fmt(tot)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Totais
+  let subtotal = 0;
+  rows.forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    subtotal += (parseFloat(inputs[1]?.value)||0) * (parseFloat(inputs[2]?.value)||0);
+  });
+  const iva   = subtotal * ivaTaxa;
+  const total = subtotal + iva;
+  document.getElementById('d_subtotal').textContent   = fmt(subtotal);
+  document.getElementById('d_iva_label').textContent  = 'IVA (' + Math.round(ivaTaxa*100) + '%)';
+  document.getElementById('d_iva').textContent        = fmt(iva);
+  document.getElementById('d_total').textContent      = fmt(total);
+
+  // Condições
+  document.getElementById('d_cond_pag').textContent   = cond_pag;
+  document.getElementById('d_cond_forma').textContent = 'Forma de pagamento: ' + cond_fp;
+  document.getElementById('d_validade').textContent   = cond_val;
+
+  // Validade data
+  const dataEmissao = prop_data ? new Date(prop_data + 'T12:00') : new Date();
+  dataEmissao.setDate(dataEmissao.getDate() + parseInt(cond_val));
+  document.getElementById('d_validade_data').textContent = dataEmissao.toLocaleDateString('pt-PT', { day:'2-digit', month:'long', year:'numeric' });
+
+  // Obs
+  const obsWrapper = document.getElementById('d_obs_wrapper');
+  if (cond_obs.trim()) {
+    document.getElementById('d_obs').textContent = cond_obs;
+    obsWrapper.style.display = 'block';
+  } else {
+    obsWrapper.style.display = 'none';
+  }
+
+  // Comercial
+  document.getElementById('d_comercial').textContent = prop_com;
+  document.getElementById('d_footer_ref').textContent = prop_ref + ' · ' + prop_ver;
+
+  // Mostrar
+  document.querySelector('.workspace').style.display = 'none';
+  document.getElementById('proposta-wrapper').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function fecharPreview() {
+  document.querySelector('.workspace').style.display = '';
+  document.getElementById('proposta-wrapper').style.display = 'none';
+  window.scrollTo(0, 0);
+}
+
+function imprimirProposta() {
+  if (document.getElementById('proposta-wrapper').style.display === 'none') {
+    previewProposta();
+  }
+  window.print();
+}
+
+// Init — adicionar 2 itens de exemplo
+adicionarItem('proprio');
+adicionarItem('subcontr');
+calcularTotais();
+</script>
+</body>
+</html>

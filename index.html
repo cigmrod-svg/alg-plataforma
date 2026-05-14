@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algarpalcos Eventos · Plataforma de Gestão v2.0.0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f0f5; color: #333; min-height: 100vh; display: flex; flex-direction: column; }
+
+  .header { background: #3b3bcc; color: white; padding: 0 32px; display: flex; align-items: center; gap: 16px; height: 60px; }
+  .header-logo { width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
+  .header-title h1 { font-size: 16px; font-weight: 700; }
+  .header-title p { font-size: 11px; opacity: 0.7; }
+
+  .hero { background: linear-gradient(135deg, #3b3bcc 0%, #2a2aaa 100%); color: white; padding: 56px 32px; text-align: center; }
+  .hero h2 { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+  .hero p { font-size: 15px; opacity: 0.8; max-width: 500px; margin: 0 auto; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; flex: 1; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+
+  .tool-card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); text-decoration: none; color: inherit; transition: transform 0.2s, box-shadow 0.2s; display: block; border: 2px solid transparent; }
+  .tool-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(59,59,204,0.15); border-color: #3b3bcc; }
+  .tool-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 16px; }
+  .tool-card h3 { font-size: 17px; font-weight: 700; color: #222; margin-bottom: 8px; }
+  .tool-card p { font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 14px; }
+  .tool-features { list-style: none; }
+  .tool-features li { font-size: 12px; color: #555; padding: 3px 0; }
+  .tool-features li::before { content: '✓ '; color: #3b3bcc; font-weight: 700; }
+  .tool-btn { display: inline-block; margin-top: 16px; padding: 10px 20px; background: #3b3bcc; color: white; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; }
+
+  .info-card { background: white; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 16px; }
+  .info-card h4 { font-size: 13px; font-weight: 700; color: #3b3bcc; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .info-card p, .info-card li { font-size: 13px; color: #555; line-height: 1.7; }
+  .info-card ul { padding-left: 16px; }
+  .version-badge { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; margin-left: 8px; }
+
+  footer { text-align: center; padding: 20px; font-size: 12px; color: #aaa; border-top: 1px solid #e8e8e8; background: white; }
+
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .hero h2 { font-size: 22px; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">A</div>
+  <div class="header-title">
+    <h1>Algarpalcos Eventos</h1>
+    <p>Plataforma de Gestão v2.0.0</p>
+  </div>
+</div>
+
+<div class="hero">
+  <h2>Plataforma de Gestão <span class="version-badge">v2.0.0</span></h2>
+  <p>Ferramentas internas para orçamentação, cálculo de margens e propostas comerciais</p>
+</div>
+
+<div class="container">
+
+  <div class="grid">
+
+    <a href="calculadora.html" class="tool-card">
+      <div class="tool-icon" style="background:#e8e8ff">📊</div>
+      <h3>Calculadora de Orçamentação</h3>
+      <p>Calcula preços de venda com todas as variáveis de custo, margens, benchmarking e períodos de aluguer.</p>
+      <ul class="tool-features">
+        <li>Depreciação automática por tipo</li>
+        <li>Mão de obra e transporte</li>
+        <li>Subcontratações (PA, luz, etc.)</li>
+        <li>Regra do 3× por período</li>
+        <li>Benchmarking de concorrência</li>
+        <li>Margens e break-even</li>
+      </ul>
+      <div class="tool-btn">Abrir Calculadora →</div>
+    </a>
+
+    <a href="proposta.html" class="tool-card">
+      <div class="tool-icon" style="background:#fff3e0">📄</div>
+      <h3>Proposta Comercial</h3>
+      <p>Cria propostas profissionais para enviar ao cliente, com todos os dados do evento e condições comerciais.</p>
+      <ul class="tool-features">
+        <li>Dados do cliente e evento</li>
+        <li>Itemização de serviços</li>
+        <li>Serviços próprios e subcontratações</li>
+        <li>IVA configurável</li>
+        <li>Condições de pagamento</li>
+        <li>Exportação para PDF</li>
+      </ul>
+      <div class="tool-btn">Criar Proposta →</div>
+    </a>
+
+  </div>
+
+  <div class="info-card">
+    <h4>Notas de versão — v2.0.0</h4>
+    <ul>
+      <li>Calculadora de orçamentação com depreciação, mão de obra, transporte e overhead</li>
+      <li>Módulo de subcontratações com margens individuais por serviço (PA, iluminação, catering...)</li>
+      <li>Período de aluguer com escalões automáticos (Regra do 3×): diário, semanal, mensal, multi-mês</li>
+      <li>Benchmarking vs. concorrência portuguesa com posicionamento dinâmico</li>
+      <li>Layout de proposta comercial pronto a exportar para PDF</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  Algarpalcos Eventos · Uso interno · v2.0.0 · 2026
+</footer>
+
+</body>
+</html>

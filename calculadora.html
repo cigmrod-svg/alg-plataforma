@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALG-Eventos · Calculadora de Orçamentação</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f0f5; color: #333; font-size: 14px; }
+
+  /* HEADER */
+  .header { background: #3b3bcc; color: white; padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 56px; }
+  .header-logo { width: 32px; height: 32px; background: rgba(255,255,255,0.2); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+  .header-title { flex: 1; }
+  .header-title h1 { font-size: 15px; font-weight: 600; }
+  .header-title p { font-size: 11px; opacity: 0.7; }
+  .nav { display: flex; gap: 4px; }
+  .nav a { color: rgba(255,255,255,0.75); text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; transition: background 0.15s; }
+  .nav a:hover { background: rgba(255,255,255,0.15); color: white; }
+  .nav a.active { background: white; color: #3b3bcc; font-weight: 600; }
+
+  /* LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  .page-title { font-size: 18px; font-weight: 600; color: #3b3bcc; margin-bottom: 20px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* CARDS */
+  .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .card-title { font-size: 13px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; }
+
+  /* FORM */
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; font-weight: 500; }
+  .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; background: #fafafa; transition: border-color 0.15s; }
+  .field input:focus, .field select:focus { outline: none; border-color: #3b3bcc; background: white; }
+  .field .hint { font-size: 11px; color: #999; margin-top: 3px; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* SLIDER */
+  .slider-field { margin-bottom: 12px; }
+  .slider-field label { display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-bottom: 6px; font-weight: 500; }
+  .slider-field label span { font-weight: 700; color: #3b3bcc; }
+  .slider-field input[type=range] { width: 100%; accent-color: #3b3bcc; }
+
+  /* RESULTS */
+  .result-block { margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+  .result-block:last-child { border-bottom: none; }
+  .result-block .label { font-size: 13px; color: #555; }
+  .result-block .value { font-size: 14px; font-weight: 600; color: #333; }
+  .result-block.sub .label { font-size: 12px; color: #888; padding-left: 10px; }
+  .result-block.sub .value { font-size: 13px; color: #666; }
+
+  .total-box { background: #f0f0ff; border: 1px solid #ccc8ff; border-radius: 10px; padding: 16px; margin-top: 12px; }
+  .total-box .label { font-size: 13px; color: #3b3bcc; font-weight: 500; }
+  .total-box .value { font-size: 22px; font-weight: 700; color: #3b3bcc; }
+
+  .min-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 10px; padding: 16px; margin-top: 8px; }
+  .min-box .label { font-size: 12px; color: #e65100; font-weight: 500; }
+  .min-box .value { font-size: 18px; font-weight: 700; color: #e65100; }
+
+  .margin-bar { margin-top: 12px; }
+  .margin-bar label { font-size: 12px; color: #666; display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .bar-bg { height: 10px; background: #eee; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 5px; transition: width 0.4s, background 0.4s; }
+
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: #e8f5e9; color: #2e7d32; }
+  .badge-orange { background: #fff3e0; color: #e65100; }
+  .badge-red { background: #ffebee; color: #c62828; }
+
+  .btn { width: 100%; padding: 12px; background: #3b3bcc; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 16px; transition: background 0.15s; }
+  .btn:hover { background: #2a2aaa; }
+  .btn-outline { background: white; color: #3b3bcc; border: 1.5px solid #3b3bcc; }
+  .btn-outline:hover { background: #f0f0ff; }
+
+  .section-gap { margin-top: 16px; }
+
+  .tag { font-size: 11px; background: #eee; color: #555; padding: 2px 7px; border-radius: 10px; display: inline-block; margin-left: 6px; }
+
+  .alert { padding: 10px 14px; border-radius: 8px; font-size: 12px; margin-top: 8px; }
+  .alert-info { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+  .alert-warn { background: #fff3e0; color: #e65100; border: 1px solid #ffcc02; }
+
+  /* BREAKDOWN TABLE */
+  .breakdown { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  .breakdown th { text-align: left; padding: 6px 8px; background: #f5f5f5; color: #555; font-weight: 600; font-size: 11px; text-transform: uppercase; }
+  .breakdown td { padding: 7px 8px; border-bottom: 1px solid #f0f0f0; }
+  .breakdown tr:last-child td { border-bottom: none; }
+  .breakdown .right { text-align: right; }
+  .breakdown .bold { font-weight: 700; }
+
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } .grid-3 { grid-template-columns: 1fr; } }
+
+  /* BENCHMARKING */
+  .bench-full { margin-top: 16px; }
+  .position-meter { position: relative; height: 36px; background: linear-gradient(to right, #e53935 0%, #ff9800 25%, #4caf50 55%, #2196f3 80%, #9c27b0 100%); border-radius: 8px; margin: 12px 0 6px; }
+  .position-needle { position: absolute; top: -6px; width: 4px; height: 48px; background: #222; border-radius: 2px; transform: translateX(-50%); transition: left 0.5s; }
+  .position-needle::after { content: '▼'; position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #222; }
+  .position-labels { display: flex; justify-content: space-between; font-size: 10px; color: #888; margin-top: 4px; padding: 0 2px; }
+  .competitor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+  .competitor-card { border: 1px solid #e8e8e8; border-radius: 8px; padding: 12px; background: #fafafa; }
+  .competitor-card .comp-name { font-weight: 700; font-size: 13px; color: #333; margin-bottom: 4px; }
+  .competitor-card .comp-zone { font-size: 11px; color: #888; margin-bottom: 8px; }
+  .competitor-card .comp-price { font-size: 12px; color: #555; line-height: 1.7; }
+  .competitor-card .comp-price span { font-weight: 600; color: #3b3bcc; }
+  .bench-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  .bench-table th { padding: 8px 10px; background: #3b3bcc; color: white; text-align: left; font-size: 12px; font-weight: 600; }
+  .bench-table td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  .bench-table tr:nth-child(even) td { background: #f9f9ff; }
+  .bench-table .right { text-align: right; }
+  .pos-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+  .pos-abaixo  { background: #ffebee; color: #c62828; }
+  .pos-competitivo { background: #e8f5e9; color: #2e7d32; }
+  .pos-acima   { background: #e3f2fd; color: #1565c0; }
+  .pos-premium { background: #f3e5f5; color: #6a1b9a; }
+  .pos-desc { font-size: 11px; color: #666; margin-top: 4px; }
+  .market-insight { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .insight-box { background: #f5f5ff; border-radius: 8px; padding: 12px; text-align: center; }
+  .insight-box .i-label { font-size: 11px; color: #666; margin-bottom: 4px; }
+  .insight-box .i-value { font-size: 16px; font-weight: 700; color: #3b3bcc; }
+  .insight-box .i-sub { font-size: 10px; color: #999; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">A</div>
+  <div class="header-title">
+    <h1>Algarpalcos Eventos</h1>
+    <p>Plataforma de Gestão v2.0.0</p>
+  </div>
+  <nav class="nav">
+    <a href="#">Dashboard</a>
+    <a href="#">Propostas</a>
+    <a href="#">Orçamento</a>
+    <a href="#">Catálogo</a>
+    <a href="#" class="active">Calculadora</a>
+    <a href="#">Dados</a>
+  </nav>
+</div>
+
+<div class="container">
+  <div class="page-title">Calculadora de Orçamentação</div>
+
+  <div class="grid-2">
+
+    <!-- COLUNA ESQUERDA: INPUTS -->
+    <div>
+
+      <!-- EQUIPAMENTO -->
+      <div class="card">
+        <div class="card-title">Equipamento</div>
+
+        <div class="field">
+          <label>Descrição do equipamento</label>
+          <input type="text" id="eq_nome" placeholder="Ex: Tenda Pagoda 10x10m" oninput="calcular()">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Tipo</label>
+            <select id="eq_tipo" onchange="onTipoChange()">
+              <option value="tenda">Tenda</option>
+              <option value="palco">Palco</option>
+              <option value="estrutura">Estrutura Adapt.</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Valor de compra (€)</label>
+            <input type="number" id="eq_valor" value="50000" min="0" step="100" oninput="calcular()">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Taxa depreciação anual (%)</label>
+            <input type="number" id="eq_taxa_dep" value="10" min="1" max="50" step="0.5" oninput="calcular()">
+            <div class="hint">Legal PT: Tendas 10% · Palcos 10–12,5% · AV 20%</div>
+          </div>
+          <div class="field">
+            <label>Eventos estimados / ano</label>
+            <input type="number" id="eq_eventos_ano" value="20" min="1" oninput="calcular()">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Custo manutenção anual (€)</label>
+            <input type="number" id="eq_manutencao" value="1000" min="0" step="100" oninput="calcular()">
+          </div>
+          <div class="field">
+            <label>Custo seguro anual (€)</label>
+            <input type="number" id="eq_seguro" value="500" min="0" step="50" oninput="calcular()">
+          </div>
+        </div>
+      </div>
+
+      <!-- PERÍODO DE ALUGUER -->
+      <div class="card section-gap">
+        <div class="card-title">Período de Aluguer <span class="tag">Regra do 3×</span></div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Nº de dias de aluguer</label>
+            <input type="number" id="per_dias" value="1" min="1" step="1" oninput="calcular()">
+          </div>
+          <div class="field">
+            <label>Preço diário base do equipamento (€)</label>
+            <input type="number" id="per_preco_dia" value="0" min="0" step="10" oninput="calcular()" placeholder="Deixa 0 para calcular auto">
+            <div class="hint">Se 0, é calculado automaticamente a partir dos custos</div>
+          </div>
+        </div>
+
+        <!-- RESULTADO DO PERÍODO -->
+        <div style="background:#f5f5ff;border-radius:10px;padding:14px;margin-top:4px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div>
+              <div style="font-size:12px;color:#666">Escalão aplicado</div>
+              <div style="font-size:15px;font-weight:700;color:#3b3bcc" id="per_escalao">—</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:12px;color:#666">Desconto de período</div>
+              <div style="font-size:15px;font-weight:700;color:#2e7d32" id="per_desconto">—</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;text-align:center">
+            <div style="background:white;border-radius:6px;padding:8px">
+              <div style="color:#888;margin-bottom:2px">Multiplicador</div>
+              <div style="font-weight:700;color:#333;font-size:14px" id="per_mult">—</div>
+            </div>
+            <div style="background:white;border-radius:6px;padding:8px">
+              <div style="color:#888;margin-bottom:2px">Sem desconto (diário × dias)</div>
+              <div style="font-weight:700;color:#999;font-size:14px" id="per_sem_desc">—</div>
+            </div>
+            <div style="background:#e8f5e9;border-radius:6px;padding:8px">
+              <div style="color:#2e7d32;margin-bottom:2px">Poupança cliente</div>
+              <div style="font-weight:700;color:#2e7d32;font-size:14px" id="per_poupanca">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABELA DE ESCALÕES -->
+        <div style="margin-top:14px">
+          <div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Tabela de escalões (Regra do 3×)</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px">
+            <thead>
+              <tr style="background:#f0f0f0">
+                <th style="padding:6px 8px;text-align:left;color:#555">Período</th>
+                <th style="padding:6px 8px;text-align:center;color:#555">Multiplicador</th>
+                <th style="padding:6px 8px;text-align:center;color:#555">€/dia equiv.</th>
+                <th style="padding:6px 8px;text-align:center;color:#555">Desconto</th>
+              </tr>
+            </thead>
+            <tbody id="per_tabela_escaloes">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MÃO DE OBRA -->
+      <div class="card section-gap">
+        <div class="card-title">Mão de Obra</div>
+
+        <div class="field">
+          <label>Custo hora / técnico (€)</label>
+          <input type="number" id="mo_custo_hora" value="15" min="0" step="0.5" oninput="calcular()">
+          <div class="hint">Inclui encargos sociais</div>
+        </div>
+
+        <div class="field-row-3">
+          <div class="field">
+            <label>Técnicos</label>
+            <input type="number" id="mo_tec_mont" value="3" min="0" oninput="calcular()">
+          </div>
+          <div class="field">
+            <label>Horas montagem</label>
+            <input type="number" id="mo_horas_mont" value="8" min="0" oninput="calcular()">
+          </div>
+          <div class="field">
+            <label>Horas desmontagem</label>
+            <input type="number" id="mo_horas_desm" value="6" min="0" oninput="calcular()">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Supervisão — dias evento</label>
+            <input type="number" id="mo_dias_sup" value="1" min="0" oninput="calcular()">
+          </div>
+          <div class="field">
+            <label>Horas supervisão / dia</label>
+            <input type="number" id="mo_horas_sup" value="8" min="0" oninput="calcular()">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Fator agravamento <span class="tag" id="label_agrav">Normal</span></label>
+          <select id="mo_agrav" onchange="calcular()">
+            <option value="1.0">Normal (x1.0)</option>
+            <option value="1.25">Fim de semana (x1.25)</option>
+            <option value="1.5">Noturno / Feriado (x1.5)</option>
+            <option value="1.75">Urgente + noturno (x1.75)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TRANSPORTE -->
+      <div class="card section-gap">
+        <div class="card-title">Transporte e Logística</div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Distância (km ida)</label>
+            <input type="number" id="tr_km" value="50" min="0" oninput="calcular()">
+          </div>
+          <div class="field">
+            <label>Custo / km (€)</label>
+            <input type="number" id="tr_custo_km" value="0.65" min="0" step="0.05" oninput="calcular()">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Nº viaturas</label>
+            <input type="number" id="tr_viaturas" value="2" min="0" oninput="calcular()">
+          </div>
+          <div class="field">
+            <label>Portagens estimadas (€)</label>
+            <input type="number" id="tr_portagens" value="20" min="0" step="5" oninput="calcular()">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Estadias (nº noites × pessoa)</label>
+            <input type="number" id="tr_noites" value="0" min="0" oninput="calcular()">
+          </div>
+          <div class="field">
+            <label>Custo por noite (€)</label>
+            <input type="number" id="tr_custo_noite" value="60" min="0" step="5" oninput="calcular()">
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBCONTRATAÇÕES -->
+      <div class="card section-gap">
+        <div class="card-title">Subcontratações</div>
+
+        <div id="subcontr_lista"></div>
+
+        <button class="btn btn-outline" style="margin-top:8px" onclick="adicionarSubcontr()">+ Adicionar serviço subcontratado</button>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #f0f0f0">
+          <span style="font-size:13px;font-weight:600;color:#555">Total subcontratações (custo)</span>
+          <span style="font-size:15px;font-weight:700;color:#333" id="subcontr_total_custo">0,00 €</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+          <span style="font-size:13px;font-weight:600;color:#555">Total subcontratações (venda)</span>
+          <span style="font-size:15px;font-weight:700;color:#3b3bcc" id="subcontr_total_venda">0,00 €</span>
+        </div>
+        <div class="hint" style="margin-top:6px">O custo de subcontratações é somado ao custo total do evento antes de aplicar a margem geral.</div>
+      </div>
+
+      <!-- FATORES DE AJUSTE -->
+      <div class="card section-gap">
+        <div class="card-title">Fatores de Ajuste</div>
+
+        <div class="slider-field">
+          <label>Dificuldade de acesso <span id="val_acesso">+0%</span></label>
+          <input type="range" id="fator_acesso" min="0" max="30" value="0" step="5" oninput="updateSliders(); calcular()">
+          <div class="hint">Terreno difícil, urbano congestionado, acesso restrito</div>
+        </div>
+
+        <div class="slider-field">
+          <label>Sazonalidade / procura <span id="val_sazon">+0%</span></label>
+          <input type="range" id="fator_sazon" min="0" max="25" value="0" step="5" oninput="updateSliders(); calcular()">
+          <div class="hint">Alta época (Verão, Natal) ou evento de grande procura</div>
+        </div>
+
+        <div class="field">
+          <label>Overhead e indiretos (%)</label>
+          <input type="number" id="fator_overhead" value="12" min="0" max="50" step="1" oninput="calcular()">
+          <div class="hint">Custos administrativos, armazenagem, desgaste geral</div>
+        </div>
+      </div>
+
+      <!-- MARGEM -->
+      <div class="card section-gap">
+        <div class="card-title">Margem de Lucro</div>
+
+        <div class="slider-field">
+          <label>Margem alvo <span id="val_margem_alvo">55%</span></label>
+          <input type="range" id="margem_alvo" min="10" max="80" value="55" step="1" oninput="updateSliders(); calcular()">
+        </div>
+
+        <div class="slider-field">
+          <label>Margem mínima aceitável <span id="val_margem_min">35%</span></label>
+          <input type="range" id="margem_min" min="5" max="70" value="35" step="1" oninput="updateSliders(); calcular()">
+        </div>
+
+        <div class="slider-field">
+          <label>Desconto máximo permitido <span id="val_desconto">10%</span></label>
+          <input type="range" id="desconto_max" min="0" max="40" value="10" step="1" oninput="updateSliders(); calcular()">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- COLUNA DIREITA: RESULTADOS -->
+    <div>
+
+      <!-- RESULTADO PRINCIPAL -->
+      <div class="card">
+        <div class="card-title">Resultado do Cálculo</div>
+
+        <div class="result-block">
+          <span class="label">Depreciação por evento</span>
+          <span class="value" id="r_dep">—</span>
+        </div>
+        <div class="result-block sub">
+          <span class="label">Manutenção + seguro por evento</span>
+          <span class="value" id="r_mant_seg">—</span>
+        </div>
+        <div class="result-block">
+          <span class="label">Custo de mão de obra</span>
+          <span class="value" id="r_mo">—</span>
+        </div>
+        <div class="result-block sub">
+          <span class="label">Montagem + desmontagem</span>
+          <span class="value" id="r_mo_detail">—</span>
+        </div>
+        <div class="result-block sub">
+          <span class="label">Supervisão</span>
+          <span class="value" id="r_mo_sup">—</span>
+        </div>
+        <div class="result-block">
+          <span class="label">Custo de transporte</span>
+          <span class="value" id="r_transp">—</span>
+        </div>
+        <div class="result-block">
+          <span class="label">Overhead e indiretos</span>
+          <span class="value" id="r_overhead">—</span>
+        </div>
+        <div class="result-block">
+          <span class="label">Ajustes (acesso + sazonalidade)</span>
+          <span class="value" id="r_ajustes">—</span>
+        </div>
+
+        <hr style="border:none;border-top:2px solid #eee;margin:12px 0">
+
+        <div class="result-block">
+          <span class="label" style="font-weight:700">Custo total</span>
+          <span class="value" style="font-size:16px" id="r_custo_total">—</span>
+        </div>
+
+        <div class="total-box">
+          <div class="label">Preço de venda alvo</div>
+          <div class="value" id="r_preco_alvo">—</div>
+          <div style="margin-top:4px;font-size:12px;color:#555" id="r_margem_real_alvo">Margem efetiva: —</div>
+        </div>
+
+        <div class="min-box">
+          <div class="label">Preço mínimo aceitável</div>
+          <div class="value" id="r_preco_min">—</div>
+          <div style="margin-top:4px;font-size:12px;color:#a05000" id="r_margem_real_min">Margem efetiva: —</div>
+        </div>
+
+        <div class="result-block section-gap">
+          <span class="label">Preço com desconto máximo</span>
+          <span class="value" id="r_preco_desc">—</span>
+        </div>
+      </div>
+
+      <!-- GAUGE DE MARGEM -->
+      <div class="card section-gap">
+        <div class="card-title">Saúde da Margem</div>
+
+        <div class="margin-bar">
+          <label>Margem bruta alvo <span id="gauge_label_alvo">—</span></label>
+          <div class="bar-bg"><div class="bar-fill" id="gauge_alvo" style="width:0%;background:#3b3bcc"></div></div>
+        </div>
+        <div class="margin-bar" style="margin-top:10px">
+          <label>Margem mínima <span id="gauge_label_min">—</span></label>
+          <div class="bar-bg"><div class="bar-fill" id="gauge_min" style="width:0%;background:#ff9800"></div></div>
+        </div>
+
+        <div style="margin-top:16px;font-size:12px;color:#666">
+          <strong>Referência do setor para empresas de aluguer de equipamentos de eventos:</strong>
+          <ul style="margin-top:6px;padding-left:16px;line-height:1.8">
+            <li>Margem bruta recomendada: <strong>50–60%</strong></li>
+            <li>Margem mínima aceitável: <strong>35%</strong></li>
+            <li>Desconto máximo sem aprovação: <strong>10%</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- BREAKDOWN DETALHADO -->
+      <div class="card section-gap">
+        <div class="card-title">Breakdown Detalhado</div>
+        <table class="breakdown">
+          <thead>
+            <tr>
+              <th>Componente</th>
+              <th class="right">Custo (€)</th>
+              <th class="right">% do total</th>
+            </tr>
+          </thead>
+          <tbody id="breakdown_body">
+            <tr><td colspan="3" style="color:#aaa;text-align:center;padding:16px">Preenche os campos para ver o breakdown</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- COMPARADOR DE CENÁRIOS -->
+      <div class="card section-gap">
+        <div class="card-title">Comparador de Cenários</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+          <div style="padding:12px;background:#f5f5ff;border-radius:8px">
+            <div style="font-size:11px;color:#666;margin-bottom:6px">Conservador<br><span style="font-size:10px">(Margem mín. + 5%)</span></div>
+            <div style="font-size:16px;font-weight:700;color:#555" id="cen_conservador">—</div>
+          </div>
+          <div style="padding:12px;background:#e8f5e9;border-radius:8px;border:2px solid #a5d6a7">
+            <div style="font-size:11px;color:#2e7d32;margin-bottom:6px">Recomendado<br><span style="font-size:10px">(Margem alvo)</span></div>
+            <div style="font-size:16px;font-weight:700;color:#2e7d32" id="cen_recomendado">—</div>
+          </div>
+          <div style="padding:12px;background:#fff8e1;border-radius:8px">
+            <div style="font-size:11px;color:#e65100;margin-bottom:6px">Premium<br><span style="font-size:10px">(Margem alvo + 10%)</span></div>
+            <div style="font-size:16px;font-weight:700;color:#e65100" id="cen_premium">—</div>
+          </div>
+        </div>
+
+        <div class="alert alert-info" style="margin-top:12px">
+          💡 Os cenários mostram o preço final para diferentes posicionamentos de mercado, mantendo os mesmos custos base.
+        </div>
+      </div>
+
+      <!-- ANÁLISE DE BREAK-EVEN -->
+      <div class="card section-gap">
+        <div class="card-title">Análise de Break-Even</div>
+        <div class="result-block">
+          <span class="label">Custo anual do equipamento</span>
+          <span class="value" id="be_custo_anual">—</span>
+        </div>
+        <div class="result-block">
+          <span class="label">Nº eventos para cobrir depreciação</span>
+          <span class="value" id="be_eventos_dep">—</span>
+        </div>
+        <div class="result-block">
+          <span class="label">Receita anual potencial (alvo)</span>
+          <span class="value" id="be_receita_anual">—</span>
+        </div>
+        <div class="result-block">
+          <span class="label">ROI estimado (ano 1)</span>
+          <span class="value" id="be_roi">—</span>
+        </div>
+      </div>
+
+      <!-- POSICIONAMENTO COMPETITIVO -->
+      <div class="card section-gap">
+        <div class="card-title">Posicionamento vs. Mercado</div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div>
+            <div style="font-size:12px;color:#666">O vosso preço alvo está</div>
+            <div style="font-size:20px;font-weight:700;color:#3b3bcc" id="bm_diff_pct">—</div>
+            <div style="font-size:12px;color:#666" id="bm_diff_label">em relação à mediana do mercado</div>
+          </div>
+          <div id="bm_pos_badge" style="font-size:13px;padding:8px 16px;border-radius:20px;font-weight:700">—</div>
+        </div>
+
+        <div class="position-meter">
+          <div class="position-needle" id="bm_needle" style="left:50%"></div>
+        </div>
+        <div class="position-labels">
+          <span>Abaixo mercado</span>
+          <span>Competitivo</span>
+          <span>Acima</span>
+          <span>Premium</span>
+        </div>
+
+        <div class="alert alert-info" style="margin-top:10px" id="bm_conselho">
+          Preenche os campos para ver o posicionamento competitivo.
+        </div>
+
+        <div style="margin-top:14px">
+          <div style="font-size:12px;font-weight:600;color:#555;margin-bottom:8px">Referências do mercado português (por tipo)</div>
+          <table class="bench-table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Mínimo</th>
+                <th>Mediana</th>
+                <th>Premium</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tenda (evento)</strong></td>
+                <td>110 €/m²</td>
+                <td>135 €/m²</td>
+                <td>159+ €/m²</td>
+              </tr>
+              <tr>
+                <td><strong>Tenda casamento</strong></td>
+                <td>500 €</td>
+                <td>2 500 €</td>
+                <td>6 000–10 000 €</td>
+              </tr>
+              <tr>
+                <td><strong>Palco (por m²)</strong></td>
+                <td>15 €/m²</td>
+                <td>20 €/m²</td>
+                <td>25+ €/m²</td>
+              </tr>
+              <tr>
+                <td><strong>Palco orbital 10m</strong></td>
+                <td>2 300 €</td>
+                <td>4 000 €</td>
+                <td>6 000+ €</td>
+              </tr>
+              <tr>
+                <td><strong>Estrutura adapt.</strong></td>
+                <td>1 500 €</td>
+                <td>3 500 €</td>
+                <td>8 000+ €</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BENCHMARKING CONCORRENTES — LARGURA TOTAL -->
+  <div class="card bench-full">
+    <div class="card-title">Benchmarking de Concorrência — Mercado Português</div>
+
+    <div class="market-insight">
+      <div class="insight-box">
+        <div class="i-label">Markup padrão setor</div>
+        <div class="i-value">1,75×</div>
+        <div class="i-sub">Margem ~43%</div>
+      </div>
+      <div class="insight-box">
+        <div class="i-label">Margem bruta média</div>
+        <div class="i-value">50%</div>
+        <div class="i-sub">Empresas consolidadas</div>
+      </div>
+      <div class="insight-box">
+        <div class="i-label">Margem líquida típica</div>
+        <div class="i-value">15%</div>
+        <div class="i-sub">Após todos os custos</div>
+      </div>
+      <div class="insight-box">
+        <div class="i-label">Crescimento do setor</div>
+        <div class="i-value">10,4%</div>
+        <div class="i-sub">CAGR Europa 2024–2030</div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;font-size:13px;font-weight:600;color:#555;margin-bottom:10px">Principais concorrentes identificados</div>
+    <div class="competitor-grid">
+
+      <div class="competitor-card">
+        <div class="comp-name">Multitendas</div>
+        <div class="comp-zone">Portugal (nacional)</div>
+        <div class="comp-price">
+          Tendas 2 águas, cônicas, orbitais<br>
+          Palcos modulares múltiplos tamanhos<br>
+          <span>Líder de mercado nacional</span>
+        </div>
+      </div>
+
+      <div class="competitor-card">
+        <div class="comp-name">Algarve Marquees</div>
+        <div class="comp-zone">Algarve (concorrente direto)</div>
+        <div class="comp-price">
+          Stretch tents · Tendas tradicionais<br>
+          Casamentos e eventos outdoor<br>
+          <span>1ª empresa stretch tent em PT</span>
+        </div>
+      </div>
+
+      <div class="competitor-card">
+        <div class="comp-name">TendasOeste</div>
+        <div class="comp-zone">Algarve (concorrente direto)</div>
+        <div class="comp-price">
+          Praias, jardins, campos de golfe<br>
+          Foco no mercado algarvio<br>
+          <span>Especialista outdoor Algarve</span>
+        </div>
+      </div>
+
+      <div class="competitor-card">
+        <div class="comp-name">Sombra Obrigatória</div>
+        <div class="comp-zone">Nacional (Terrugem)</div>
+        <div class="comp-price">
+          +25 anos no mercado<br>
+          Tendas alumínio + stretch<br>
+          <span>500 € – 10 000 € / evento</span>
+        </div>
+      </div>
+
+      <div class="competitor-card">
+        <div class="comp-name">PBTendas e Palcos</div>
+        <div class="comp-zone">Nacional (desde 1993)</div>
+        <div class="comp-price">
+          Palcos orbitais 10m, 12,5m, 15m, 20m<br>
+          Tendas, bancadas, stands<br>
+          <span>Referência em palcos orbitais</span>
+        </div>
+      </div>
+
+      <div class="competitor-card">
+        <div class="comp-name">Filpalcos</div>
+        <div class="comp-zone">Nacional (Paredes, desde 2000)</div>
+        <div class="comp-price">
+          Palcos, tendas, estruturas<br>
+          Produção, aluguer e venda<br>
+          <span>Forte em estruturas adapt.</span>
+        </div>
+      </div>
+
+      <div class="competitor-card">
+        <div class="comp-name">Europalco</div>
+        <div class="comp-zone">Nacional (+20 anos)</div>
+        <div class="comp-price">
+          Soluções globais personalizáveis<br>
+          Palcos e estruturas complexas<br>
+          <span>Posicionamento premium</span>
+        </div>
+      </div>
+
+      <div class="competitor-card">
+        <div class="comp-name">Eurotendas</div>
+        <div class="comp-zone">Nacional</div>
+        <div class="comp-price">
+          Tendas, palcos, bancadas, stands<br>
+          Interior e exterior<br>
+          <span>Portfólio diversificado</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="alert alert-warn" style="margin-top:16px">
+      <strong>Nota:</strong> O mercado português tem +6.700 empresas registadas em equipamentos para eventos. A diferenciação por qualidade, serviço e especialização regional (Algarve) é o principal fator competitivo. Alta época Mai–Out concentra 70%+ da faturação.
+    </div>
+  </div>
+
+</div>
+
+<script>
+const fmt = v => v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const pct = v => v.toFixed(1) + '%';
+
+function updateSliders() {
+  document.getElementById('val_margem_alvo').textContent = document.getElementById('margem_alvo').value + '%';
+  document.getElementById('val_margem_min').textContent = document.getElementById('margem_min').value + '%';
+  document.getElementById('val_desconto').textContent = document.getElementById('desconto_max').value + '%';
+  document.getElementById('val_acesso').textContent = '+' + document.getElementById('fator_acesso').value + '%';
+  document.getElementById('val_sazon').textContent = '+' + document.getElementById('fator_sazon').value + '%';
+
+  const agrav = parseFloat(document.getElementById('mo_agrav').value);
+  const labels = { 1.0: 'Normal', 1.25: 'Fim de semana', 1.5: 'Noturno / Feriado', 1.75: 'Urgente + noturno' };
+  document.getElementById('label_agrav').textContent = labels[agrav] || '';
+}
+
+function calcular() {
+  // --- LEITURA DOS INPUTS ---
+  const eqValor       = parseFloat(document.getElementById('eq_valor').value) || 0;
+  const eqTaxaDep     = parseFloat(document.getElementById('eq_taxa_dep').value) / 100 || 0;
+  const eqEventosAno  = parseFloat(document.getElementById('eq_eventos_ano').value) || 1;
+  const eqManutAnual  = parseFloat(document.getElementById('eq_manutencao').value) || 0;
+  const eqSeguroAnual = parseFloat(document.getElementById('eq_seguro').value) || 0;
+
+  const moCustoHora   = parseFloat(document.getElementById('mo_custo_hora').value) || 0;
+  const moTecMont     = parseFloat(document.getElementById('mo_tec_mont').value) || 0;
+  const moHorasMont   = parseFloat(document.getElementById('mo_horas_mont').value) || 0;
+  const moHorasDesm   = parseFloat(document.getElementById('mo_horas_desm').value) || 0;
+  const moDiasSup     = parseFloat(document.getElementById('mo_dias_sup').value) || 0;
+  const moHorasSup    = parseFloat(document.getElementById('mo_horas_sup').value) || 0;
+  const moAgrav       = parseFloat(document.getElementById('mo_agrav').value) || 1;
+
+  const trKm          = parseFloat(document.getElementById('tr_km').value) || 0;
+  const trCustoKm     = parseFloat(document.getElementById('tr_custo_km').value) || 0;
+  const trViaturas    = parseFloat(document.getElementById('tr_viaturas').value) || 0;
+  const trPortagens   = parseFloat(document.getElementById('tr_portagens').value) || 0;
+  const trNoites      = parseFloat(document.getElementById('tr_noites').value) || 0;
+  const trCustoNoite  = parseFloat(document.getElementById('tr_custo_noite').value) || 0;
+
+  const fatorAcesso   = parseFloat(document.getElementById('fator_acesso').value) / 100 || 0;
+  const fatorSazon    = parseFloat(document.getElementById('fator_sazon').value) / 100 || 0;
+  const fatorOverhead = parseFloat(document.getElementById('fator_overhead').value) / 100 || 0;
+
+  const margemAlvo    = parseFloat(document.getElementById('margem_alvo').value) / 100 || 0;
+  const margemMin     = parseFloat(document.getElementById('margem_min').value) / 100 || 0;
+  const descontoMax   = parseFloat(document.getElementById('desconto_max').value) / 100 || 0;
+
+  // --- CÁLCULOS ---
+  // Depreciação
+  const depAnual      = eqValor * eqTaxaDep;
+  const depEvento     = depAnual / eqEventosAno;
+  const mantSegEvento = (eqManutAnual + eqSeguroAnual) / eqEventosAno;
+
+  // Mão de obra
+  const horasMontDesm = (moHorasMont + moHorasDesm) * moTecMont;
+  const custoMontDesm = horasMontDesm * moCustoHora * moAgrav;
+  const custoSup      = moDiasSup * moHorasSup * moCustoHora * moTecMont * moAgrav;
+  const custoMO       = custoMontDesm + custoSup;
+
+  // Transporte
+  const custoKm       = trKm * 2 * trCustoKm * trViaturas;
+  const custoEstadia  = trNoites * trCustoNoite;
+  const custoTransp   = custoKm + trPortagens + custoEstadia;
+
+  // Subtotal direto
+  const subtotalDireto = depEvento + mantSegEvento + custoMO + custoTransp;
+
+  // Overhead
+  const custoOverhead = subtotalDireto * fatorOverhead;
+
+  // Subtotal antes ajustes
+  const subtotalBase  = subtotalDireto + custoOverhead;
+
+  // Ajustes
+  const custoAjustes  = subtotalBase * (fatorAcesso + fatorSazon);
+
+  // Custo próprio total (antes de período)
+  const custoTotalProprio = subtotalBase + custoAjustes;
+
+  // Período de aluguer — ajuste ao preço de venda
+  calcularPeriodo(custoTotalProprio);
+
+  // Subcontratações
+  const { totalCusto: subCusto, totalVenda: subVenda } = calcularSubcontr();
+
+  // Custo total (próprio + subcontratações)
+  const custoTotal    = custoTotalProprio + subCusto;
+
+  // Preços: margem principal aplica-se só aos custos próprios; subcontratações têm margem própria
+  const precoAlvo     = (custoTotalProprio / (1 - margemAlvo)) + subVenda;
+  const precoMin      = (custoTotalProprio / (1 - margemMin))  + subVenda;
+  const precoDesc     = precoAlvo * (1 - descontoMax);
+
+  // Margens efetivas
+  const margemEfetivaAlvo = ((precoAlvo - custoTotal) / precoAlvo) * 100;
+  const margemEfetivaMin  = ((precoMin  - custoTotal) / precoMin ) * 100;
+
+  // Cenários
+  const margemConserv = margemMin + 0.05;
+  const margemPremium = Math.min(margemAlvo + 0.10, 0.85);
+  const precoConserv  = custoTotal / (1 - margemConserv);
+  const precoRecomend = precoAlvo;
+  const precoPremium  = custoTotal / (1 - margemPremium);
+
+  // Break-even
+  const custoAnual    = depAnual + eqManutAnual + eqSeguroAnual;
+  const eventosParaDep = Math.ceil(depAnual / (precoAlvo - custoTotal + depEvento));
+  const receitaAnual  = precoAlvo * eqEventosAno;
+  const roi           = ((receitaAnual - (custoTotal * eqEventosAno)) / eqValor) * 100;
+
+  // --- BENCHMARKING ---
+  // Mediana de mercado por tipo de equipamento (PT)
+  const medianas = { tenda: 2500, palco: 4000, estrutura: 3500, outro: 3000 };
+  const tipo = document.getElementById('eq_tipo').value;
+  const medianaRef = medianas[tipo] || 3000;
+  const diffPct = ((precoAlvo - medianaRef) / medianaRef) * 100;
+
+  // Posição: <-20% abaixo, -20 a +10 competitivo, +10 a +40 acima, >+40 premium
+  let posLabel, posClass, posConselho, needleLeft;
+  if (diffPct < -20) {
+    posLabel = 'Abaixo do mercado'; posClass = 'pos-abaixo';
+    posConselho = 'O vosso preço está abaixo da mediana do mercado. Risco de queimar margem e desvalorizar o serviço. Considera aumentar a margem ou reduzir custos antes de avançar.';
+    needleLeft = Math.max(2, 25 + diffPct * 0.5);
+  } else if (diffPct < 10) {
+    posLabel = 'Competitivo'; posClass = 'pos-competitivo';
+    posConselho = 'Preço bem posicionado face ao mercado. Competitivo sem sacrificar margem. Ideal para conquistar novos clientes mantendo rentabilidade.';
+    needleLeft = 30 + (diffPct + 20) * 1.2;
+  } else if (diffPct < 40) {
+    posLabel = 'Acima do mercado'; posClass = 'pos-acima';
+    posConselho = 'Preço acima da mediana — sustentável se o serviço justificar (qualidade, rapidez, especialização regional). Reforça o argumento de valor junto do cliente.';
+    needleLeft = 54 + (diffPct - 10) * 0.8;
+  } else {
+    posLabel = 'Premium'; posClass = 'pos-premium';
+    posConselho = 'Posicionamento premium. Viável em época alta, clientes corporativos ou projetos complexos. Certifica que o briefing ao cliente justifica claramente o valor.';
+    needleLeft = Math.min(96, 78 + (diffPct - 40) * 0.3);
+  }
+
+  // --- ATUALIZAR UI ---
+  document.getElementById('r_dep').textContent        = fmt(depEvento);
+  document.getElementById('r_mant_seg').textContent   = fmt(mantSegEvento);
+  document.getElementById('r_mo').textContent         = fmt(custoMO);
+  document.getElementById('r_mo_detail').textContent  = fmt(custoMontDesm);
+  document.getElementById('r_mo_sup').textContent     = fmt(custoSup);
+  document.getElementById('r_transp').textContent     = fmt(custoTransp);
+  document.getElementById('r_overhead').textContent   = fmt(custoOverhead);
+  document.getElementById('r_ajustes').textContent    = fmt(custoAjustes);
+  document.getElementById('r_custo_total').textContent= fmt(custoTotal);
+
+  document.getElementById('r_preco_alvo').textContent = fmt(precoAlvo);
+  document.getElementById('r_margem_real_alvo').textContent = 'Margem efetiva: ' + pct(margemEfetivaAlvo);
+  document.getElementById('r_preco_min').textContent  = fmt(precoMin);
+  document.getElementById('r_margem_real_min').textContent  = 'Margem efetiva: ' + pct(margemEfetivaMin);
+  document.getElementById('r_preco_desc').textContent = fmt(precoDesc);
+
+  // Gauges
+  const gAlvo = Math.min(margemEfetivaAlvo, 100);
+  const gMin  = Math.min(margemEfetivaMin, 100);
+  const colorAlvo = gAlvo >= 50 ? '#3b3bcc' : gAlvo >= 35 ? '#ff9800' : '#e53935';
+  const colorMin  = gMin  >= 35 ? '#4caf50' : gMin  >= 20 ? '#ff9800' : '#e53935';
+  document.getElementById('gauge_alvo').style.width    = gAlvo + '%';
+  document.getElementById('gauge_alvo').style.background = colorAlvo;
+  document.getElementById('gauge_min').style.width     = gMin + '%';
+  document.getElementById('gauge_min').style.background = colorMin;
+  document.getElementById('gauge_label_alvo').textContent = pct(margemEfetivaAlvo);
+  document.getElementById('gauge_label_min').textContent  = pct(margemEfetivaMin);
+
+  // Cenários
+  document.getElementById('cen_conservador').textContent  = fmt(precoConserv);
+  document.getElementById('cen_recomendado').textContent  = fmt(precoRecomend);
+  document.getElementById('cen_premium').textContent      = fmt(precoPremium);
+
+  // Break-even
+  document.getElementById('be_custo_anual').textContent   = fmt(custoAnual);
+  document.getElementById('be_eventos_dep').textContent   = isFinite(eventosParaDep) ? eventosParaDep + ' eventos' : '—';
+  document.getElementById('be_receita_anual').textContent = fmt(receitaAnual);
+  document.getElementById('be_roi').textContent           = isFinite(roi) ? pct(roi) : '—';
+
+  // Benchmarking UI
+  const diffTxt = (diffPct >= 0 ? '+' : '') + diffPct.toFixed(1) + '%';
+  document.getElementById('bm_diff_pct').textContent  = diffTxt;
+  document.getElementById('bm_diff_label').textContent = 'face à mediana de mercado (' + fmt(medianaRef) + ')';
+  const badge = document.getElementById('bm_pos_badge');
+  badge.textContent  = posLabel;
+  badge.className    = 'pos-badge ' + posClass;
+  document.getElementById('bm_needle').style.left     = needleLeft + '%';
+  document.getElementById('bm_conselho').textContent  = posLabel + ': ' + posConselho;
+  document.getElementById('bm_conselho').className    = 'alert ' + (posClass === 'pos-abaixo' ? 'alert-warn' : 'alert-info');
+
+  // Breakdown
+  const componentes = [
+    ['Depreciação',             depEvento,     custoTotal],
+    ['Manutenção + seguro',     mantSegEvento, custoTotal],
+    ['Mão de obra',             custoMO,       custoTotal],
+    ['Transporte',              custoTransp,   custoTotal],
+    ['Overhead',                custoOverhead, custoTotal],
+    ['Ajustes (acesso/sazon.)', custoAjustes,  custoTotal],
+  ];
+  if (subCusto > 0) componentes.push(['Subcontratações (custo)', subCusto, custoTotal]);
+
+  const tbody = document.getElementById('breakdown_body');
+  tbody.innerHTML = componentes.map(([nome, val, tot]) =>
+    `<tr>
+      <td>${nome}</td>
+      <td class="right">${fmt(val)}</td>
+      <td class="right">${tot > 0 ? pct((val/tot)*100) : '—'}</td>
+    </tr>`
+  ).join('') + `<tr style="background:#f9f9f9">
+    <td class="bold">Total custos</td>
+    <td class="right bold">${fmt(custoTotal)}</td>
+    <td class="right bold">100%</td>
+  </tr>` + (subVenda > 0 ? `<tr style="background:#f0f0ff">
+    <td style="color:#3b3bcc">Subcontratações (venda ao cliente)</td>
+    <td class="right" style="color:#3b3bcc">${fmt(subVenda)}</td>
+    <td class="right" style="color:#3b3bcc">—</td>
+  </tr>` : '');
+}
+
+// ─── PERÍODO DE ALUGUER ─────────────────────────────────────────────
+
+const ESCALOES = [
+  { label: '1–3 dias',         minDias: 1,  maxDias: 3,  mult: null,  descPct: 0    }, // diário × dias
+  { label: '4–7 dias (semana)',minDias: 4,  maxDias: 7,  mult: 3.5,   descPct: 50   },
+  { label: '8–14 dias (2 sem)',minDias: 8,  maxDias: 14, mult: 6,     descPct: 57   },
+  { label: '15–30 dias (mês)', minDias: 15, maxDias: 30, mult: 9,     descPct: 70   },
+  { label: '2 meses',          minDias: 31, maxDias: 60, mult: 17.1,  descPct: 71.5 }, // 9×2 × 0.95
+  { label: '3 meses',          minDias: 61, maxDias: 90, mult: 24.3,  descPct: 73   }, // 9×3 × 0.90
+  { label: '4+ meses',         minDias: 91, maxDias: Infinity, mult: null, descPct: 75 },
+];
+
+function escalaoParaDias(dias) {
+  if (dias <= 3) {
+    return { ...ESCALOES[0], multEfetivo: dias, label: dias + (dias===1?' dia':' dias') };
+  }
+  for (const e of ESCALOES.slice(1)) {
+    if (dias >= e.minDias && dias <= e.maxDias) {
+      if (e.mult !== null) return { ...e, multEfetivo: e.mult };
+      // 4+ meses: mensal × nMeses com 5% desconto adicional/mês
+      const meses    = Math.ceil(dias / 30);
+      const multBase = 9; // mensal
+      const desc     = Math.min(0.25, (meses - 1) * 0.05); // até 25% extra
+      return { ...e, multEfetivo: multBase * meses * (1 - desc), label: meses + ' meses', descPct: 70 + (meses-1)*2.5 };
+    }
+  }
+  return ESCALOES[0];
+}
+
+function calcularPeriodo(custoBase) {
+  const dias       = parseInt(document.getElementById('per_dias').value) || 1;
+  const precoDia   = parseFloat(document.getElementById('per_preco_dia').value) || 0;
+  const e          = escalaoParaDias(dias);
+
+  // Preço diário base: manual ou derivado dos custos (custo / dias como referência)
+  const pdBase     = precoDia > 0 ? precoDia : (custoBase / Math.max(dias, 1));
+  const semDesc    = pdBase * dias;               // sem qualquer desconto
+  const comDesc    = pdBase * e.multEfetivo;      // com multiplicador do escalão
+  const poupanca   = Math.max(0, semDesc - comDesc);
+
+  document.getElementById('per_escalao').textContent  = e.label;
+  document.getElementById('per_desconto').textContent  = e.descPct.toFixed(1) + '% desconto';
+  document.getElementById('per_mult').textContent      = e.multEfetivo.toFixed(2) + '×';
+  document.getElementById('per_sem_desc').textContent  = fmt(semDesc);
+  document.getElementById('per_poupanca').textContent  = fmt(poupanca);
+
+  // Tabela de escalões
+  const tbody = document.getElementById('per_tabela_escaloes');
+  tbody.innerHTML = ESCALOES.slice(0, 7).map((esc, i) => {
+    const isAtivo = (dias >= esc.minDias && dias <= esc.maxDias) ||
+                    (esc.minDias === 91 && dias >= 91);
+    const multMostrar = esc.mult !== null ? esc.mult + '×' : 'variável';
+    const diaEquiv    = esc.mult !== null
+      ? fmt(pdBase * esc.mult / (esc.maxDias === Infinity ? 120 : ((esc.minDias + esc.maxDias) / 2)))
+      : '—';
+    return `<tr style="${isAtivo ? 'background:#e8f5e9;font-weight:600' : ''}">
+      <td style="padding:6px 8px;color:${isAtivo?'#2e7d32':'#333'}">${esc.label}${isAtivo?' ◀':''}</td>
+      <td style="padding:6px 8px;text-align:center">${multMostrar}</td>
+      <td style="padding:6px 8px;text-align:center">${diaEquiv}</td>
+      <td style="padding:6px 8px;text-align:center;color:#2e7d32">-${esc.descPct}%</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── SUBCONTRATAÇÕES ─────────────────────────────────────────────────
+
+const CATEGORIAS_SUBCONTR = [
+  { label: 'PA / Som',           margem: 35 },
+  { label: 'Iluminação',         margem: 30 },
+  { label: 'Vídeo / LED / Ecrã', margem: 30 },
+  { label: 'Gerador / Energia',  margem: 25 },
+  { label: 'Catering',           margem: 20 },
+  { label: 'Segurança',          margem: 20 },
+  { label: 'Decoração',          margem: 25 },
+  { label: 'Limpeza',            margem: 20 },
+  { label: 'Transporte extra',   margem: 20 },
+  { label: 'Outro',              margem: 25 },
+];
+
+let subcontrId = 0;
+
+function adicionarSubcontr(nome = '', catIdx = 0, custo = 0, margem = null) {
+  const id = ++subcontrId;
+  const cat = CATEGORIAS_SUBCONTR[catIdx];
+  const margemFinal = margem !== null ? margem : cat.margem;
+
+  const opcoes = CATEGORIAS_SUBCONTR.map((c, i) =>
+    `<option value="${i}" ${i === catIdx ? 'selected' : ''}>${c.label}</option>`
+  ).join('');
+
+  const row = document.createElement('div');
+  row.id = 'sub_' + id;
+  row.style.cssText = 'border:1px solid #e8e8e8;border-radius:8px;padding:12px;margin-bottom:10px;background:#fafafa';
+  row.innerHTML = `
+    <div style="display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr auto;gap:8px;align-items:end">
+      <div>
+        <label style="font-size:11px;color:#666;font-weight:500;display:block;margin-bottom:3px">Descrição</label>
+        <input type="text" value="${nome}" placeholder="Ex: Som + técnico" style="width:100%;padding:7px 9px;border:1px solid #ddd;border-radius:6px;font-size:13px;background:white"
+          oninput="calcular()">
+      </div>
+      <div>
+        <label style="font-size:11px;color:#666;font-weight:500;display:block;margin-bottom:3px">Categoria</label>
+        <select style="width:100%;padding:7px 9px;border:1px solid #ddd;border-radius:6px;font-size:13px;background:white"
+          onchange="onSubcontrCat(${id}, this)">
+          ${opcoes}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#666;font-weight:500;display:block;margin-bottom:3px">Custo fornecedor (€)</label>
+        <input type="number" id="sub_custo_${id}" value="${custo}" min="0" step="10" style="width:100%;padding:7px 9px;border:1px solid #ddd;border-radius:6px;font-size:13px;background:white"
+          oninput="calcular()">
+      </div>
+      <div>
+        <label style="font-size:11px;color:#666;font-weight:500;display:block;margin-bottom:3px">Margem (%)</label>
+        <input type="number" id="sub_margem_${id}" value="${margemFinal}" min="0" max="100" step="1" style="width:100%;padding:7px 9px;border:1px solid #ddd;border-radius:6px;font-size:13px;background:white"
+          oninput="calcular()">
+      </div>
+      <div>
+        <label style="font-size:11px;color:transparent;display:block;margin-bottom:3px">x</label>
+        <button onclick="removerSubcontr(${id})" style="padding:7px 10px;background:#ffebee;color:#c62828;border:none;border-radius:6px;cursor:pointer;font-size:16px;line-height:1" title="Remover">×</button>
+      </div>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:16px;font-size:12px;color:#666">
+      <span>Preço venda: <strong id="sub_venda_${id}" style="color:#3b3bcc">—</strong></span>
+      <span>Margem €: <strong id="sub_lucro_${id}" style="color:#2e7d32">—</strong></span>
+      <span id="sub_aviso_${id}" style="color:#e65100"></span>
+    </div>`;
+  document.getElementById('subcontr_lista').appendChild(row);
+  calcular();
+}
+
+function removerSubcontr(id) {
+  const el = document.getElementById('sub_' + id);
+  if (el) el.remove();
+  calcular();
+}
+
+function onSubcontrCat(id, sel) {
+  const cat = CATEGORIAS_SUBCONTR[parseInt(sel.value)];
+  document.getElementById('sub_margem_' + id).value = cat.margem;
+  calcular();
+}
+
+function calcularSubcontr() {
+  let totalCusto = 0, totalVenda = 0;
+  const rows = document.getElementById('subcontr_lista').children;
+
+  Array.from(rows).forEach(row => {
+    const idMatch = row.id.match(/sub_(\d+)/);
+    if (!idMatch) return;
+    const id = idMatch[1];
+    const custo  = parseFloat(document.getElementById('sub_custo_'  + id)?.value) || 0;
+    const margem = parseFloat(document.getElementById('sub_margem_' + id)?.value) / 100 || 0;
+    const venda  = margem < 1 ? custo / (1 - margem) : custo;
+    const lucro  = venda - custo;
+
+    totalCusto += custo;
+    totalVenda += venda;
+
+    const vendaEl  = document.getElementById('sub_venda_' + id);
+    const lucroEl  = document.getElementById('sub_lucro_' + id);
+    const avisoEl  = document.getElementById('sub_aviso_' + id);
+    if (vendaEl) vendaEl.textContent = fmt(venda);
+    if (lucroEl) lucroEl.textContent = fmt(lucro);
+    if (avisoEl) {
+      const m = margem * 100;
+      avisoEl.textContent = m < 20 ? '⚠ Margem baixa (min. recomendado: 25%)' : '';
+    }
+  });
+
+  document.getElementById('subcontr_total_custo').textContent = fmt(totalCusto);
+  document.getElementById('subcontr_total_venda').textContent = fmt(totalVenda);
+  return { totalCusto, totalVenda };
+}
+
+// ─── TIPO DE EQUIPAMENTO ─────────────────────────────────────────────
+function onTipoChange() {
+  const tipo  = document.getElementById('eq_tipo').value;
+  const taxas = { tenda: 10, palco: 12.5, estrutura: 10, outro: 10 };
+  document.getElementById('eq_taxa_dep').value = taxas[tipo] || 10;
+  calcular();
+}
+
+// Inicializar
+updateSliders();
+calcular();
+</script>
+</body>
+</html>
